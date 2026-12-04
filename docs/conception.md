@@ -11,12 +11,8 @@ classDiagram
         +isAlive() bool
         +MakeAlive()
         +MakeDead()
-        +update(nextState, regle)
+        +update(nextState)
         +getNeighbors()
-    }
-    class Regle {
-        <<abstract>>
-        +prochainEtat(vivante, voisines) bool
     }
     class Grille {
         -width
@@ -44,13 +40,10 @@ classDiagram
 
     Cellule <|-- CelluleVivante
     Cellule <|-- CelluleMorte
-    Regle <|-- RegleConway
     GameDrawable <|-- GrilleDrawable
     Grille *-- Cellule
     Cellule --> Grille
-    Cellule ..> Regle
     Game *-- Grille
-    Game *-- RegleConway
     Fenetre --> Game
     Fenetre *-- GrilleDrawable
     GrilleDrawable --> Grille
@@ -94,7 +87,6 @@ sequenceDiagram
     participant J as Game
     participant G as Grille
     participant C as Cellule
-    participant R as Regle
     participant D as GrilleDrawable
 
     U->>M: lance le programme et saisit mode et fichier
@@ -106,10 +98,9 @@ sequenceDiagram
         opt délai écoulé et jeu non terminé
             F->>J: update()
             loop pour chaque cellule
-                J->>C: update(nextState, regle)
+                J->>C: update(nextState)
                 C->>G: getAt(voisines)
-                C->>R: prochainEtat(vivante, n)
-                R-->>C: booléen
+                C->>C: appliquer la règle de Conway
                 C->>C: nextState MakeAlive() ou MakeDead()
             end
             J->>G: Copy(grille suivante)

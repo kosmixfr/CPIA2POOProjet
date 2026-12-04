@@ -1,7 +1,6 @@
 #pragma once
 
 #include <vector>
-#include "Regle.h"
 
 class Grille;
 
@@ -16,7 +15,7 @@ public:
     virtual void MakeDead() = 0;
 
     // Écrit dans `nextState` l'état suivant de la cellule
-    void update(Cellule *nextState, const Regle &regle);
+    void update(Cellule *nextState);
     std::vector<Cellule *> getNeighbors();
 
 protected:

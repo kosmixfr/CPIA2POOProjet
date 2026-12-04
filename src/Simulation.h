@@ -2,11 +2,10 @@
 
 #include <string>
 #include "Grille.h"
-#include "Regle.h"
 
 // Calcule une itération : `current` reçoit l'état suivant (`next` sert de tampon).
 // Retourne false si aucune cellule n'a changé (automate stable).
-bool step(Grille &current, Grille &next, const Regle &regle);
+bool step(Grille &current, Grille &next);
 
 // Vrai si les deux grilles ont exactement le même état
 bool same_state(Grille &a, Grille &b);

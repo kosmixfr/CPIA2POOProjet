@@ -4,12 +4,12 @@
 #include <fstream>
 #include "Fichier.h"
 
-bool step(Grille &current, Grille &next, const Regle &regle)
+bool step(Grille &current, Grille &next)
 {
     next.Copy(current);
     for (int y = 0; y < current.getHeight(); ++y)
         for (int x = 0; x < current.getWidth(); ++x)
-            current.getAt(x, y)->update(next.getAt(x, y), regle);
+            current.getAt(x, y)->update(next.getAt(x, y));
 
     bool changed = !same_state(current, next);
     current.Copy(next);
@@ -41,10 +41,9 @@ bool run_console(Grille &grille, const std::string &inputPath, int iterations)
     }
 
     Grille next(grille.getWidth(), grille.getHeight());
-    RegleConway regle;
     for (int k = 1; k <= iterations; ++k)
     {
-        bool changed = step(grille, next, regle);
+        bool changed = step(grille, next);
         std::ofstream out(dir / ("iter_" + std::to_string(k) + ".txt"));
         save_grille(grille, out);
         if (!out)

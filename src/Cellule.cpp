@@ -1,7 +1,7 @@
 #include "Cellule.h"
 #include "Grille.h"
 
-void Cellule::update(Cellule *nextState, const Regle &regle)
+void Cellule::update(Cellule *nextState)
 {
     int aliveNeighbors = 0;
     for (Cellule *c : getNeighbors())
@@ -9,7 +9,8 @@ void Cellule::update(Cellule *nextState, const Regle &regle)
             ++aliveNeighbors;
 
     // MakeAlive / MakeDead peuvent remplacer nextState : ne plus l'utiliser après
-    if (regle.prochainEtat(isAlive(), aliveNeighbors))
+    // Règle de Conway : 3 voisines donnent la vie, 2 voisines la conservent
+    if (aliveNeighbors == 3 || (isAlive() && aliveNeighbors == 2))
         nextState->MakeAlive();
     else
         nextState->MakeDead();

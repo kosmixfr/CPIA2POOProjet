@@ -32,7 +32,6 @@ Exemples dans `exemples/`.
 | Fichiers (dans `src/`) | Responsabilité |
 |---|---|
 | `Cellule` | `Cellule`, `CelluleVivante`, `CelluleMorte` |
-| `Regle` | règles de calcul, redéfinissables |
 | `Grille` | les cellules |
 | `Jeu` | classe `Game` : itérations et arrêt |
 | `Simulation` | calcul d'une itération, mode console |

@@ -10,7 +10,7 @@ void Game::update()
 {
     if (isFinished())
         return;
-    stable = !step(*CurrentGrid, NextGrid, regle);
+    stable = !step(*CurrentGrid, NextGrid);
     ++iteration;
 }
 

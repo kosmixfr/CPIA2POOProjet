@@ -16,9 +16,8 @@ bool check_after_iterations(const std::string &initial, const std::string &expec
     if (current && want)
     {
         Grille next(current->getWidth(), current->getHeight());
-        RegleConway regle;
         for (int k = 0; k < iterations; ++k)
-            step(*current, next, regle);
+            step(*current, next);
         ok = same_state(*current, *want);
     }
     delete current;

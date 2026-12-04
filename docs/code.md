@@ -5,7 +5,7 @@ Toutes les sources sont dans `src/`. Les diagrammes UML sont dans [conception.md
 ## Sommaire
 
 1. [Vue d'ensemble](#1-vue-densemble)
-2. [Modèle : cellules, règles, grille](#2-modèle)
+2. [Modèle : cellules, grille](#2-modèle)
 3. [Simulation et jeu](#3-simulation-et-jeu)
 4. [Fichiers](#4-fichiers)
 5. [Interface graphique](#5-interface-graphique)
@@ -19,7 +19,6 @@ Toutes les sources sont dans `src/`. Les diagrammes UML sont dans [conception.md
 | Fichiers | Contenu | Utilise SFML |
 |---|---|---|
 | `Cellule.h/.cpp` | `Cellule`, `CelluleVivante`, `CelluleMorte` | non |
-| `Regle.h/.cpp` | `Regle`, `RegleConway` | non |
 | `Grille.h/.cpp` | `Grille` | non |
 | `Simulation.h/.cpp` | `step`, `same_state`, `run_console` | non |
 | `Jeu.h/.cpp` | `Game`, `max_iter` | non |
@@ -51,7 +50,7 @@ Une cellule connaît sa position et sa grille. Son état est donné par sa class
 | `virtual bool isAlive() = 0` | indique si la cellule est vivante |
 | `virtual void MakeAlive() = 0` | rend vivante la case de cette cellule |
 | `virtual void MakeDead() = 0` | rend morte la case de cette cellule |
-| `void update(Cellule *nextState, const Regle &regle)` | compte les voisines vivantes, interroge la règle et écrit le résultat dans `nextState` (la cellule de même position dans la grille suivante) |
+| `void update(Cellule *nextState)` | compte les voisines vivantes, applique la règle de Conway (vivante avec 3 voisines ; avec 2 voisines, elle garde la vie si elle l'avait ; morte sinon) et écrit le résultat dans `nextState` (la cellule de même position dans la grille suivante) |
 | `std::vector<Cellule *> getNeighbors()` | retourne les voisines : 8 au centre, 5 sur un bord, 3 dans un coin |
 
 ### `CelluleVivante` et `CelluleMorte`
@@ -64,16 +63,6 @@ Une cellule connaît sa position et sa grille. Son état est donné par sa class
 
 **Attention :** changer d'état remplace l'objet. Après un `MakeAlive()` ou un `MakeDead()`,
 l'ancien pointeur peut désigner une cellule détruite : il ne faut plus l'utiliser.
-
-### `Regle` et `RegleConway`
-
-| Fonction | Rôle |
-|---|---|
-| `virtual bool prochainEtat(bool vivante, int voisinesVivantes) const = 0` | `true` si la cellule sera vivante à l'itération suivante |
-| `RegleConway::prochainEtat(...)` | vivante avec 3 voisines ; avec 2 voisines, elle garde la vie si elle l'avait ; morte sinon |
-
-Pour une autre règle, dériver `Regle`, puis remplacer `RegleConway` dans `Game`,
-`run_console` et `check_after_iterations`.
 
 ### `Grille`
 
@@ -98,7 +87,7 @@ que deux grilles détruisent les mêmes cellules.
 
 ### Fonctions de `Simulation.h`
 
-#### `bool step(Grille &current, Grille &next, const Regle &regle)`
+#### `bool step(Grille &current, Grille &next)`
 
 Calcule une itération. `next` est une grille de travail de même taille.
 

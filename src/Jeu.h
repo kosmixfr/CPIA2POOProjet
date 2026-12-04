@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Grille.h"
-#include "Regle.h"
 
 // Nombre maximal d'itérations (générations) en mode graphique
 const int max_iter = 1000;
@@ -24,7 +23,6 @@ public:
 private:
     Grille *CurrentGrid;
     Grille NextGrid;
-    RegleConway regle;
     int iteration = 0;
     bool stable = false;
 };
