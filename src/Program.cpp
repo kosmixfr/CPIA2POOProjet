@@ -4,7 +4,6 @@
 #include <iostream>
 
 #include "Fenetre.h"
-#include "Fichier.h"
 #include "Jeu.h"
 #include "Simulation.h"
 #include "Tests.h"
@@ -21,7 +20,7 @@ int Program::run()
     }
 
     std::string path = demander("Fichier d'entrée : ");
-    Grille *grille = load_grille(path);
+    Grille *grille = fichiers.load(path);
     if (!grille)
     {
         std::cerr << "Fichier introuvable ou invalide : " << path << std::endl;
@@ -52,7 +51,7 @@ int Program::runConsole(Grille &grille, const std::string &path)
         std::cerr << "Nombre d'itérations invalide" << std::endl;
         return 1;
     }
-    if (!run_console(grille, path, iterations))
+    if (!run_console(grille, fichiers, path, iterations))
     {
         std::cerr << "Impossible d'écrire les résultats" << std::endl;
         return 1;

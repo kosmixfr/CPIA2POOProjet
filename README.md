@@ -35,8 +35,8 @@ Exemples dans `exemples/`.
 | `Grille` | les cellules |
 | `Jeu` | classe `Game` : itérations et arrêt |
 | `Simulation` | calcul d'une itération, mode console |
-| `Fichier` | lecture / écriture |
-| `GameDrawable`, `GrilleDrawable`, `Fenetre` | interface graphique |
+| `FileManager` | lecture / écriture |
+| `GameDrawable`, `GrilleDrawable`, `Affichage`, `Fenetre` | interface graphique |
 | `Program` | saisie et choix du mode |
 | `Tests` | tests unitaires |
 

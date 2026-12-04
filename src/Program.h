@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include "FileManager.h"
 #include "Grille.h"
 
 // Gestion du programme : saisie des réponses et lancement du mode choisi
@@ -16,4 +17,6 @@ private:
     int runConsole(Grille &grille, const std::string &path);
     // Prend possession de la grille
     int runGraphique(Grille *grille);
+
+    FileManager fichiers;
 };

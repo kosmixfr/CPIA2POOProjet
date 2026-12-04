@@ -1,21 +1,10 @@
 #include "Fenetre.h"
 
 #include <algorithm>
-#include <string>
 
-Fenetre::Fenetre(Game &game, int delai) : game(game), dessin(game.getGrid()), delai(0)
+Fenetre::Fenetre(Game &game, int delai) : game(game), delai(0), affichage(game.getGrid())
 {
     changerDelai(delai);
-
-    int cols = game.getGrid().getWidth();
-    int rows = game.getGrid().getHeight();
-    // 20 pixels par cellule, moins si la grille ne tient pas à l'écran
-    cell = std::min({20.f, 1200.f / cols, 800.f / rows});
-
-    window.create(sf::VideoMode({std::max(1u, static_cast<unsigned>(cols * cell)),
-                                 std::max(1u, static_cast<unsigned>(rows * cell))}),
-                  "Cocasse");
-    window.setFramerateLimit(60);
 }
 
 void Fenetre::changerDelai(int nouveau)
@@ -25,14 +14,14 @@ void Fenetre::changerDelai(int nouveau)
 
 void Fenetre::handleEvents()
 {
-    while (const std::optional event = window.pollEvent())
+    while (const std::optional event = affichage.pollEvent())
     {
         if (event->is<sf::Event::Closed>())
-            window.close();
+            affichage.close();
         else if (const auto *key = event->getIf<sf::Event::KeyPressed>())
         {
             if (key->code == sf::Keyboard::Key::Escape)
-                window.close();
+                affichage.close();
             else if (key->code == sf::Keyboard::Key::Up)
                 changerDelai(delai / 2);
             else if (key->code == sf::Keyboard::Key::Down)
@@ -52,19 +41,10 @@ void Fenetre::shouldUpdate()
 
 void Fenetre::run()
 {
-    while (window.isOpen())
+    while (affichage.isOpen())
     {
         handleEvents();
         shouldUpdate();
-
-        std::string titre = "Cocasse - iteration " + std::to_string(game.getIteration()) +
-                            " - " + std::to_string(delai) + " ms";
-        if (game.isFinished())
-            titre += " - termine";
-        window.setTitle(titre);
-
-        window.clear(sf::Color::Black);
-        dessin.draw(window, 0.f, 0.f, cell);
-        window.display();
+        affichage.afficher(game.getIteration(), delai, game.isFinished());
     }
 }

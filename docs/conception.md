@@ -33,11 +33,25 @@ classDiagram
         +draw(target, x, y, size)
     }
     class GrilleDrawable
+    class FileManager {
+        -outputDir
+        +load(source) Grille
+        +save(grille, out)
+        +prepareOutput(inputPath) bool
+        +saveIteration(grille, k) bool
+    }
     class Program {
         +run() int
         -demander(question) string
         -runConsole(grille, path) int
         -runGraphique(grille) int
+    }
+    class Affichage {
+        -cell
+        +isOpen() bool
+        +close()
+        +pollEvent() Event
+        +afficher(iteration, delai, termine)
     }
     class Fenetre {
         -delai
@@ -50,10 +64,13 @@ classDiagram
     Grille *-- Cellule
     Cellule --> Grille
     Game *-- Grille
+    Program *-- FileManager
+    FileManager ..> Grille
     Program ..> Game
     Program ..> Fenetre
     Fenetre --> Game
-    Fenetre *-- GrilleDrawable
+    Fenetre *-- Affichage
+    Affichage *-- GrilleDrawable
     GrilleDrawable --> Grille
 ```
 
@@ -95,10 +112,11 @@ sequenceDiagram
     participant J as Game
     participant G as Grille
     participant C as Cellule
+    participant A as Affichage
     participant D as GrilleDrawable
 
     U->>M: lance le programme (main appelle run) et saisit mode et fichier
-    M->>G: load_grille(path)
+    M->>G: FileManager charge la grille (load)
     M->>J: créer(grille)
     M->>F: créer(game, delai) puis run()
     loop tant que la fenêtre est ouverte
@@ -113,7 +131,8 @@ sequenceDiagram
             end
             J->>G: Copy(grille suivante)
         end
-        F->>D: draw()
+        F->>A: afficher(iteration, delai, termine)
+        A->>D: draw()
         D->>G: lire les cellules
     end
 ```

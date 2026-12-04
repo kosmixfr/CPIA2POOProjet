@@ -1,8 +1,5 @@
 #include "Simulation.h"
 
-#include <filesystem>
-#include <fstream>
-#include "Fichier.h"
 
 bool step(Grille &current, Grille &next)
 {
@@ -27,26 +24,16 @@ bool same_state(Grille &a, Grille &b)
     return true;
 }
 
-bool run_console(Grille &grille, const std::string &inputPath, int iterations)
+bool run_console(Grille &grille, FileManager &fichiers, const std::string &inputPath, int iterations)
 {
-    const std::filesystem::path dir = inputPath + "_out";
-    std::error_code erreur;
-    std::filesystem::create_directories(dir, erreur);
-    if (erreur)
+    if (!fichiers.prepareOutput(inputPath))
         return false;
-
-    // Supprime les résultats d'une exécution précédente
-    for (int k = 1; std::filesystem::remove(dir / ("iter_" + std::to_string(k) + ".txt"), erreur); ++k)
-    {
-    }
 
     Grille next(grille.getWidth(), grille.getHeight());
     for (int k = 1; k <= iterations; ++k)
     {
         bool changed = step(grille, next);
-        std::ofstream out(dir / ("iter_" + std::to_string(k) + ".txt"));
-        save_grille(grille, out);
-        if (!out)
+        if (!fichiers.saveIteration(grille, k))
             return false;
         if (!changed)
             break;

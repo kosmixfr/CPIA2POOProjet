@@ -1,10 +1,10 @@
 #pragma once
 
-#include <SFML/Graphics.hpp>
-#include "GrilleDrawable.h"
+#include <SFML/System/Clock.hpp>
+#include "Affichage.h"
 #include "Jeu.h"
 
-// Interface graphique. Haut / Bas : accélérer / ralentir, Échap : quitter.
+// Boucle du mode graphique. Haut / Bas : accélérer / ralentir, Échap : quitter.
 class Fenetre
 {
 public:
@@ -18,9 +18,7 @@ private:
     void changerDelai(int nouveau);
 
     Game &game;
-    GrilleDrawable dessin;
-    float cell; // taille d'une cellule en pixels
     int delai;
     sf::Clock horloge;
-    sf::RenderWindow window;
+    Affichage affichage;
 };

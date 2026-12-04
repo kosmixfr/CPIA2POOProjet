@@ -22,9 +22,10 @@ Toutes les sources sont dans `src/`. Les diagrammes UML sont dans [conception.md
 | `Grille.h/.cpp` | `Grille` | non |
 | `Simulation.h/.cpp` | `step`, `same_state`, `run_console` | non |
 | `Jeu.h/.cpp` | `Game`, `max_iter` | non |
-| `Fichier.h/.cpp` | `load_grille_stream`, `load_grille`, `save_grille` | non |
+| `FileManager.h/.cpp` | `FileManager` | non |
 | `GameDrawable.h` | interface `GameDrawable` | oui |
 | `GrilleDrawable.h/.cpp` | `GrilleDrawable` | oui |
+| `Affichage.h/.cpp` | `Affichage` | oui |
 | `Fenetre.h/.cpp` | `Fenetre` | oui |
 | `Tests.h/.cpp` | `check_after_iterations`, `run_tests` | non |
 | `Program.h/.cpp` | `Program` | via `Fenetre` |
@@ -104,7 +105,7 @@ Retourne `false` si rien n'a changé (automate stable).
 
 `true` si les deux grilles ont les mêmes dimensions et les mêmes états.
 
-#### `bool run_console(Grille &grille, const std::string &inputPath, int iterations)`
+#### `bool run_console(Grille &grille, FileManager &fichiers, const std::string &inputPath, int iterations)`
 
 Mode console.
 
@@ -142,9 +143,11 @@ Format, identique en entrée et en sortie :
 
 | Fonction | Rôle |
 |---|---|
-| `Grille *load_grille_stream(std::istream &in)` | lit une grille depuis un flux |
-| `Grille *load_grille(const std::string &path)` | ouvre le fichier puis appelle `load_grille_stream` |
-| `void save_grille(Grille &grille, std::ostream &out)` | écrit la grille |
+| `Grille *load(std::istream &in) const` | lit une grille depuis un flux |
+| `Grille *load(const std::string &path) const` | ouvre le fichier puis lit la grille |
+| `void save(Grille &grille, std::ostream &out) const` | écrit la grille |
+| `bool prepareOutput(const std::string &inputPath)` | crée `<inputPath>_out` et supprime les anciens `iter_k.txt` |
+| `bool saveIteration(Grille &grille, int k) const` | écrit `iter_k.txt` dans ce dossier |
 
 Les deux fonctions de lecture retournent `nullptr` en cas d'erreur, sinon une grille
 **à libérer avec `delete`**. Sont refusés : fichier absent ou vide, dimensions
@@ -170,12 +173,23 @@ Hérite de `GameDrawable` et garde une référence sur la grille à dessiner.
 | `GrilleDrawable(Grille &grille)` | associe la grille |
 | `draw(...)` | un carré par cellule : blanc si vivante, gris foncé si morte |
 
+### `Affichage`
+
+Seule classe qui manipule la fenêtre SFML.
+
+| Fonction | Rôle |
+|---|---|
+| `Affichage(Grille &grille)` | calcule la taille des cellules (20 px au plus, la grille tenant dans 1200 × 800) et ouvre la fenêtre à 60 images/s |
+| `bool isOpen() const`, `void close()` | état et fermeture de la fenêtre |
+| `std::optional<sf::Event> pollEvent()` | prochain événement, s'il y en a un |
+| `void afficher(int iteration, int delai, bool termine)` | met à jour le titre et redessine la grille |
+
 ### `Fenetre`
 
 | Fonction | Rôle |
 |---|---|
-| `Fenetre(Game &game, int delai)` | calcule la taille des cellules (20 px au plus, la grille tenant dans 1200 × 800) et ouvre la fenêtre à 60 images/s |
-| `void run()` | boucle principale : événements, mise à jour, titre, dessin |
+| `Fenetre(Game &game, int delai)` | borne le délai et crée l'`Affichage` |
+| `void run()` | boucle principale : événements, mise à jour, affichage |
 | `void handleEvents()` | fermeture, Échap, Haut (délai ÷ 2), Bas (délai × 2) |
 | `void shouldUpdate()` | appelle `game.update()` quand le délai est écoulé |
 | `void changerDelai(int nouveau)` | borne le délai entre 20 et 5000 ms |
@@ -202,7 +216,7 @@ Lancé avec `./cocasse`, le programme pose les questions suivantes :
 | délai en ms | mode graphique, Entrée pour 200 ms |
 | nombre d'itérations | mode console |
 
-Déroulement : saisie des réponses, chargement avec `load_grille`, puis soit
+Déroulement : saisie des réponses, chargement avec `FileManager::load`, puis soit
 `run_console`, soit création de `Game` et de `Fenetre`. Le code de retour est 0
 en cas de succès, 1 en cas d'erreur.
 
@@ -226,9 +240,9 @@ Lancement : `make test`.
 | Objet | Créé par | Détruit par |
 |---|---|---|
 | cellules | `Grille` (constructeur, `setAlive`) | `Grille` (`setAlive`, destructeur) |
-| grille initiale, mode graphique | `load_grille` | `Game` |
-| grille initiale, mode console | `load_grille` | `Program::run` |
-| grilles des tests | `load_grille_stream` | `check_after_iterations`, `run_tests` |
+| grille initiale, mode graphique | `FileManager::load` | `Game` |
+| grille initiale, mode console | `FileManager::load` | `Program::run` |
+| grilles des tests | `FileManager::load` | `check_after_iterations`, `run_tests` |
 
 ## 9. Limites connues
 

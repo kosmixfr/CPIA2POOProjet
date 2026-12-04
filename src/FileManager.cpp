@@ -1,10 +1,10 @@
-#include "Fichier.h"
+#include "FileManager.h"
 
 #include <fstream>
 
 const int TAILLE_MAX = 1000; // nombre maximal de lignes ou de colonnes
 
-Grille *load_grille_stream(std::istream &in)
+Grille *FileManager::load(std::istream &in) const
 {
     int lignes = 0, colonnes = 0;
     if (!(in >> lignes >> colonnes))
@@ -36,15 +36,15 @@ Grille *load_grille_stream(std::istream &in)
     return grille;
 }
 
-Grille *load_grille(const std::string &path)
+Grille *FileManager::load(const std::string &path) const
 {
     std::ifstream file(path);
     if (!file)
         return nullptr;
-    return load_grille_stream(file);
+    return load(file);
 }
 
-void save_grille(Grille &grille, std::ostream &out)
+void FileManager::save(Grille &grille, std::ostream &out) const
 {
     out << grille.getHeight() << ' ' << grille.getWidth() << '\n';
     for (int y = 0; y < grille.getHeight(); ++y)
@@ -57,4 +57,32 @@ void save_grille(Grille &grille, std::ostream &out)
         }
         out << '\n';
     }
+}
+
+bool FileManager::prepareOutput(const std::string &inputPath)
+{
+    outputDir = inputPath + "_out";
+    std::error_code erreur;
+    std::filesystem::create_directories(outputDir, erreur);
+    if (erreur)
+        return false;
+
+    // Supprime les résultats d'une exécution précédente
+    for (int k = 1; std::filesystem::remove(iterationPath(k), erreur); ++k)
+    {
+    }
+    return true;
+}
+
+bool FileManager::saveIteration(Grille &grille, int k) const
+{
+    std::ofstream out(iterationPath(k));
+    save(grille, out);
+    out.flush();
+    return static_cast<bool>(out);
+}
+
+std::filesystem::path FileManager::iterationPath(int k) const
+{
+    return outputDir / ("iter_" + std::to_string(k) + ".txt");
 }

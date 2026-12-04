@@ -3,14 +3,15 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
-#include "Fichier.h"
+#include "FileManager.h"
 #include "Simulation.h"
 
 bool check_after_iterations(const std::string &initial, const std::string &expected, int iterations)
 {
     std::istringstream initIn(initial), expIn(expected);
-    Grille *current = load_grille_stream(initIn);
-    Grille *want = load_grille_stream(expIn);
+    const FileManager fichiers;
+    Grille *current = fichiers.load(initIn);
+    Grille *want = fichiers.load(expIn);
 
     bool ok = false;
     if (current && want)
@@ -61,10 +62,11 @@ bool run_tests()
 
     // Les fichiers invalides doivent être refusés
     const std::vector<std::string> invalides = {"", "0 3\n", "a b\n", "2 2\n0 1\n", "1 2\n0 2\n", "1 1\n0 1\n"};
+    const FileManager fichiers;
     for (const std::string &texte : invalides)
     {
         std::istringstream in(texte);
-        Grille *grille = load_grille_stream(in);
+        Grille *grille = fichiers.load(in);
         std::cout << (!grille ? "[OK]   " : "[FAIL] ") << "fichier invalide refusé" << std::endl;
         ++total;
         if (grille)
