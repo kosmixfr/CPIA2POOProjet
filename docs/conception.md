@@ -33,6 +33,12 @@ classDiagram
         +draw(target, x, y, size)
     }
     class GrilleDrawable
+    class Program {
+        +run() int
+        -demander(question) string
+        -runConsole(grille, path) int
+        -runGraphique(grille) int
+    }
     class Fenetre {
         -delai
         +run()
@@ -44,6 +50,8 @@ classDiagram
     Grille *-- Cellule
     Cellule --> Grille
     Game *-- Grille
+    Program ..> Game
+    Program ..> Fenetre
     Fenetre --> Game
     Fenetre *-- GrilleDrawable
     GrilleDrawable --> Grille
@@ -82,14 +90,14 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     actor U as Utilisateur
-    participant M as main
+    participant M as Program
     participant F as Fenetre
     participant J as Game
     participant G as Grille
     participant C as Cellule
     participant D as GrilleDrawable
 
-    U->>M: lance le programme et saisit mode et fichier
+    U->>M: lance le programme (main appelle run) et saisit mode et fichier
     M->>G: load_grille(path)
     M->>J: créer(grille)
     M->>F: créer(game, delai) puis run()

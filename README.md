@@ -37,6 +37,7 @@ Exemples dans `exemples/`.
 | `Simulation` | calcul d'une itération, mode console |
 | `Fichier` | lecture / écriture |
 | `GameDrawable`, `GrilleDrawable`, `Fenetre` | interface graphique |
+| `Program` | saisie et choix du mode |
 | `Tests` | tests unitaires |
 
 Documentation du code : [docs/code.md](docs/code.md). Diagrammes : [docs/conception.md](docs/conception.md).

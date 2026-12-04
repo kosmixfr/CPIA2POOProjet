@@ -27,7 +27,8 @@ Toutes les sources sont dans `src/`. Les diagrammes UML sont dans [conception.md
 | `GrilleDrawable.h/.cpp` | `GrilleDrawable` | oui |
 | `Fenetre.h/.cpp` | `Fenetre` | oui |
 | `Tests.h/.cpp` | `check_after_iterations`, `run_tests` | non |
-| `main.cpp` | `main` | via `Fenetre` |
+| `Program.h/.cpp` | `Program` | via `Fenetre` |
+| `main.cpp` | `main` | non |
 
 **Coordonnées :** `x` est la colonne et `y` la ligne. `(0, 0)` est en haut à gauche.
 Les constructeurs et `getAt` prennent `(largeur, hauteur)` ou `(x, y)`, alors que
@@ -183,7 +184,14 @@ Quand le jeu est terminé, la fenêtre reste ouverte et son titre se termine par
 
 ## 6. Programme principal
 
-`int main()`
+`main` crée un `Program` et retourne le résultat de `run()`.
+
+| Fonction | Rôle |
+|---|---|
+| `int run()` | demande le mode et le fichier, charge la grille et lance le mode choisi |
+| `std::string demander(const std::string &question)` | pose une question et lit la réponse (privée) |
+| `int runConsole(Grille &grille, const std::string &path)` | demande le nombre d'itérations et appelle `run_console` (privée) |
+| `int runGraphique(Grille *grille)` | demande le délai, crée `Game` et `Fenetre` (privée) |
 
 Lancé avec `./cocasse`, le programme pose les questions suivantes :
 
@@ -219,7 +227,7 @@ Lancement : `make test`.
 |---|---|---|
 | cellules | `Grille` (constructeur, `setAlive`) | `Grille` (`setAlive`, destructeur) |
 | grille initiale, mode graphique | `load_grille` | `Game` |
-| grille initiale, mode console | `load_grille` | `main` |
+| grille initiale, mode console | `load_grille` | `Program::run` |
 | grilles des tests | `load_grille_stream` | `check_after_iterations`, `run_tests` |
 
 ## 9. Limites connues
