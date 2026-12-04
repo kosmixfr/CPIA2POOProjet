@@ -2,3 +2,4 @@ external/
 build/
 cocasse
 compile_commands.json
+*_out/

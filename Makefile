@@ -3,7 +3,7 @@ NAME        := cocasse
 CXX         ?= g++
 STD         := -std=c++17
 WARN        := -Wall -Wextra -Wpedantic
-SRC_DIR     := .
+SRC_DIR     := src
 BUILD_DIR   := build
 
 SFML_VERSION := 3.1.0
@@ -13,7 +13,7 @@ SFML_SRC     := $(EXT_DIR)/SFML-src
 SFML_DIR     := $(EXT_DIR)/sfml
 SFML_LIBS    := sfml-graphics sfml-window sfml-system sfml-audio
 
-# Sources : tous les .cpp du dossier (hors external/ et build/)
+# Sources : tous les .cpp de src/
 SRCS := $(shell find $(SRC_DIR) -name '*.cpp' -not -path './$(EXT_DIR)/*' -not -path './$(BUILD_DIR)/*')
 OBJS := $(SRCS:%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
@@ -39,7 +39,7 @@ CXXFLAGS := $(STD) $(WARN) $(OPT) $(SFML_CFLAGS) -MMD -MP
 LDFLAGS  := $(SFML_LDFLAGS)
 
 # ==== Build =================================================================
-.PHONY: all run release debug clean fclean re sfml sfml-clean format tidy \
+.PHONY: all run test release debug clean fclean re sfml sfml-clean format tidy \
         valgrind asan compile_commands info help
 
 all: $(NAME)
@@ -57,6 +57,9 @@ $(BUILD_DIR)/%.o: %.cpp
 run: $(NAME)                ## Compile et lance
 	./$(NAME)
 
+test: $(NAME)               ## Lance les tests unitaires
+	echo 3 | ./$(NAME)
+
 release:                    ## Build optimisé
 	$(MAKE) fclean
 	$(MAKE) MODE=release
@@ -73,7 +76,7 @@ valgrind: $(NAME)           ## Lance sous valgrind
 	valgrind --leak-check=full --show-leak-kinds=all ./$(NAME)
 
 format:                     ## Formate les sources avec clang-format
-	clang-format -i $(SRCS) $(shell find . -name '*.hpp' -not -path './$(EXT_DIR)/*')
+	clang-format -i $(SRCS) $(shell find . -name '*.h' -not -path './$(EXT_DIR)/*')
 
 tidy:                       ## Analyse statique avec clang-tidy
 	clang-tidy $(SRCS) -- $(CXXFLAGS)
