@@ -2,7 +2,7 @@
 
 #include <string>
 #include "FileManager.h"
-#include "Grille.h"
+#include "Grid.h"
 
 // Gestion du programme : saisie des réponses et lancement du mode choisi
 class Program
@@ -13,10 +13,10 @@ public:
 
 private:
     // Affiche la question et retourne la ligne saisie (vide si fin de l'entrée)
-    std::string demander(const std::string &question);
-    int runConsole(Grille &grille, const std::string &path);
+    std::string prompt(const std::string &question);
+    int runConsole(Grid &grid, const std::string &path);
     // Prend possession de la grille
-    int runGraphique(Grille *grille);
+    int runGraphical(Grid *grid);
 
-    FileManager fichiers;
+    FileManager fileManager;
 };

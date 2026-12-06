@@ -4,7 +4,7 @@
 
 ```mermaid
 classDiagram
-    class Cellule {
+    class Cell {
         <<abstract>>
         #x
         #y
@@ -14,10 +14,10 @@ classDiagram
         +update(nextState)
         +getNeighbors()
     }
-    class Grille {
+    class Grid {
         -width
         -height
-        +getAt(x, y) Cellule
+        +getAt(x, y) Cell
         +setAlive(x, y, alive)
         +Copy(other)
     }
@@ -26,52 +26,52 @@ classDiagram
         -stable
         +update()
         +isFinished() bool
-        +getGrid() Grille
+        +getGrid() Grid
     }
     class GameDrawable {
         <<abstract>>
         +draw(target, x, y, size)
     }
-    class GrilleDrawable
+    class GridDrawable
     class FileManager {
         -outputDir
-        +load(source) Grille
-        +save(grille, out)
+        +load(source) Grid
+        +save(grid, out)
         +prepareOutput(inputPath) bool
-        +saveIteration(grille, k) bool
+        +saveIteration(grid, k) bool
     }
     class Program {
         +run() int
-        -demander(question) string
-        -runConsole(grille, path) int
-        -runGraphique(grille) int
+        -prompt(question) string
+        -runConsole(grid, path) int
+        -runGraphical(grid) int
     }
-    class Affichage {
+    class Display {
         -cell
         +isOpen() bool
         +close()
         +pollEvent() Event
-        +afficher(iteration, delai, termine)
+        +render(iteration, delay, finished)
     }
-    class Fenetre {
-        -delai
+    class Window {
+        -delay
         +run()
     }
 
-    Cellule <|-- CelluleVivante
-    Cellule <|-- CelluleMorte
-    GameDrawable <|-- GrilleDrawable
-    Grille *-- Cellule
-    Cellule --> Grille
-    Game *-- Grille
+    Cell <|-- AliveCell
+    Cell <|-- DeadCell
+    GameDrawable <|-- GridDrawable
+    Grid *-- Cell
+    Cell --> Grid
+    Game *-- Grid
     Program *-- FileManager
-    FileManager ..> Grille
+    FileManager ..> Grid
     Program ..> Game
-    Program ..> Fenetre
-    Fenetre --> Game
-    Fenetre *-- Affichage
-    Affichage *-- GrilleDrawable
-    GrilleDrawable --> Grille
+    Program ..> Window
+    Window --> Game
+    Window *-- Display
+    Display *-- GridDrawable
+    GridDrawable --> Grid
 ```
 
 ## Diagramme d'activité
@@ -108,17 +108,17 @@ flowchart TD
 sequenceDiagram
     actor U as Utilisateur
     participant M as Program
-    participant F as Fenetre
+    participant F as Window
     participant J as Game
-    participant G as Grille
-    participant C as Cellule
-    participant A as Affichage
-    participant D as GrilleDrawable
+    participant G as Grid
+    participant C as Cell
+    participant A as Display
+    participant D as GridDrawable
 
     U->>M: lance le programme (main appelle run) et saisit mode et fichier
     M->>G: FileManager charge la grille (load)
-    M->>J: créer(grille)
-    M->>F: créer(game, delai) puis run()
+    M->>J: créer(grid)
+    M->>F: créer(game, delay) puis run()
     loop tant que la fenêtre est ouverte
         U->>F: touches (vitesse, quitter)
         opt délai écoulé et jeu non terminé
@@ -131,7 +131,7 @@ sequenceDiagram
             end
             J->>G: Copy(grille suivante)
         end
-        F->>A: afficher(iteration, delai, termine)
+        F->>A: render(iteration, delay, finished)
         A->>D: draw()
         D->>G: lire les cellules
     end

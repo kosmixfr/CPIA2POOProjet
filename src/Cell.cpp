@@ -1,10 +1,10 @@
-#include "Cellule.h"
-#include "Grille.h"
+#include "Cell.h"
+#include "Grid.h"
 
-void Cellule::update(Cellule *nextState)
+void Cell::update(Cell *nextState)
 {
     int aliveNeighbors = 0;
-    for (Cellule *c : getNeighbors())
+    for (Cell *c : getNeighbors())
         if (c->isAlive())
             ++aliveNeighbors;
 
@@ -16,16 +16,16 @@ void Cellule::update(Cellule *nextState)
         nextState->MakeDead();
 }
 
-std::vector<Cellule *> Cellule::getNeighbors()
+std::vector<Cell *> Cell::getNeighbors()
 {
-    std::vector<Cellule *> neighbors;
+    std::vector<Cell *> neighbors;
     for (int dx = -1; dx <= 1; ++dx)
     {
         for (int dy = -1; dy <= 1; ++dy)
         {
             if (dx == 0 && dy == 0)
                 continue; // la cellule elle-même
-            Cellule *neighbor = parentGrid->getAt(x + dx, y + dy);
+            Cell *neighbor = parentGrid->getAt(x + dx, y + dy);
             if (neighbor)
                 neighbors.push_back(neighbor);
         }
@@ -33,10 +33,10 @@ std::vector<Cellule *> Cellule::getNeighbors()
     return neighbors;
 }
 
-bool CelluleVivante::isAlive() { return true; }
-void CelluleVivante::MakeAlive() {} // déjà vivante
-void CelluleVivante::MakeDead() { parentGrid->setAlive(x, y, false); }
+bool AliveCell::isAlive() { return true; }
+void AliveCell::MakeAlive() {} // déjà vivante
+void AliveCell::MakeDead() { parentGrid->setAlive(x, y, false); }
 
-bool CelluleMorte::isAlive() { return false; }
-void CelluleMorte::MakeAlive() { parentGrid->setAlive(x, y, true); }
-void CelluleMorte::MakeDead() {} // déjà morte
+bool DeadCell::isAlive() { return false; }
+void DeadCell::MakeAlive() { parentGrid->setAlive(x, y, true); }
+void DeadCell::MakeDead() {} // déjà morte

@@ -14,7 +14,7 @@ Le programme demande le mode (1 = graphique, 2 = console, 3 = tests), puis le
 fichier d'entrée, puis le délai en ms (graphique) ou le nombre d'itérations (console).
 
 - Mode graphique : Haut / Bas pour accélérer / ralentir, Échap pour quitter.
-  Délai par défaut : 200 ms ; maximum : 1000 itérations (`max_iter` dans `src/Jeu.h`).
+  Délai par défaut : 200 ms ; maximum : 1000 itérations (`max_iter` dans `src/Game.h`).
   La simulation s'arrête quand l'automate est stable ou au maximum ;
   la fenêtre reste ouverte sur le dernier état.
 - Mode console : écrit `iter_1.txt` à `iter_N.txt` dans `<fichier>_out/`
@@ -31,12 +31,12 @@ Exemples dans `exemples/`.
 
 | Fichiers (dans `src/`) | Responsabilité |
 |---|---|
-| `Cellule` | `Cellule`, `CelluleVivante`, `CelluleMorte` |
-| `Grille` | les cellules |
-| `Jeu` | classe `Game` : itérations et arrêt |
+| `Cell` | `Cell`, `AliveCell`, `DeadCell` |
+| `Grid` | les cellules |
+| `Game` | classe `Game` : itérations et arrêt |
 | `Simulation` | calcul d'une itération, mode console |
 | `FileManager` | lecture / écriture |
-| `GameDrawable`, `GrilleDrawable`, `Affichage`, `Fenetre` | interface graphique |
+| `GameDrawable`, `GridDrawable`, `Display`, `Window` | interface graphique |
 | `Program` | saisie et choix du mode |
 | `Tests` | tests unitaires |
 

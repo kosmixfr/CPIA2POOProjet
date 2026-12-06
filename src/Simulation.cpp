@@ -1,7 +1,6 @@
 #include "Simulation.h"
 
-
-bool step(Grille &current, Grille &next)
+bool step(Grid &current, Grid &next)
 {
     next.Copy(current);
     for (int y = 0; y < current.getHeight(); ++y)
@@ -13,7 +12,7 @@ bool step(Grille &current, Grille &next)
     return changed;
 }
 
-bool same_state(Grille &a, Grille &b)
+bool same_state(Grid &a, Grid &b)
 {
     if (a.getWidth() != b.getWidth() || a.getHeight() != b.getHeight())
         return false;
@@ -24,16 +23,16 @@ bool same_state(Grille &a, Grille &b)
     return true;
 }
 
-bool run_console(Grille &grille, FileManager &fichiers, const std::string &inputPath, int iterations)
+bool run_console(Grid &grid, FileManager &fileManager, const std::string &inputPath, int iterations)
 {
-    if (!fichiers.prepareOutput(inputPath))
+    if (!fileManager.prepareOutput(inputPath))
         return false;
 
-    Grille next(grille.getWidth(), grille.getHeight());
+    Grid next(grid.getWidth(), grid.getHeight());
     for (int k = 1; k <= iterations; ++k)
     {
-        bool changed = step(grille, next);
-        if (!fichiers.saveIteration(grille, k))
+        bool changed = step(grid, next);
+        if (!fileManager.saveIteration(grid, k))
             return false;
         if (!changed)
             break;

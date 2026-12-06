@@ -3,75 +3,75 @@
 #include <cstdlib>
 #include <iostream>
 
-#include "Fenetre.h"
-#include "Jeu.h"
+#include "Game.h"
 #include "Simulation.h"
 #include "Tests.h"
+#include "Window.h"
 
 int Program::run()
 {
-    std::string mode = demander("Mode (1 = graphique, 2 = console, 3 = tests) : ");
+    std::string mode = prompt("Mode (1 = graphical, 2 = console, 3 = tests): ");
     if (mode == "3")
         return run_tests() ? 0 : 1;
     if (mode != "1" && mode != "2")
     {
-        std::cerr << "Mode invalide" << std::endl;
+        std::cerr << "Invalid mode" << std::endl;
         return 1;
     }
 
-    std::string path = demander("Fichier d'entrée : ");
-    Grille *grille = fichiers.load(path);
-    if (!grille)
+    std::string path = prompt("Input file: ");
+    Grid *grid = fileManager.load(path);
+    if (!grid)
     {
-        std::cerr << "Fichier introuvable ou invalide : " << path << std::endl;
+        std::cerr << "File not found or invalid: " << path << std::endl;
         return 1;
     }
 
     if (mode == "1")
-        return runGraphique(grille);
+        return runGraphical(grid);
 
-    int code = runConsole(*grille, path);
-    delete grille;
+    int code = runConsole(*grid, path);
+    delete grid;
     return code;
 }
 
-std::string Program::demander(const std::string &question)
+std::string Program::prompt(const std::string &question)
 {
     std::cout << question << std::flush;
-    std::string reponse;
-    std::getline(std::cin, reponse);
-    return reponse;
+    std::string response;
+    std::getline(std::cin, response);
+    return response;
 }
 
-int Program::runConsole(Grille &grille, const std::string &path)
+int Program::runConsole(Grid &grid, const std::string &path)
 {
-    int iterations = std::atoi(demander("Nombre d'itérations : ").c_str()); // 0 si ce n'est pas un nombre
+    int iterations = std::atoi(prompt("Number of iterations: ").c_str()); // 0 si ce n'est pas un nombre
     if (iterations <= 0)
     {
-        std::cerr << "Nombre d'itérations invalide" << std::endl;
+        std::cerr << "Invalid number of iterations" << std::endl;
         return 1;
     }
-    if (!run_console(grille, fichiers, path, iterations))
+    if (!run_console(grid, fileManager, path, iterations))
     {
-        std::cerr << "Impossible d'écrire les résultats" << std::endl;
+        std::cerr << "Failed to write results" << std::endl;
         return 1;
     }
     return 0;
 }
 
-int Program::runGraphique(Grille *grille)
+int Program::runGraphical(Grid *grid)
 {
-    Game game(grille); // game libère la grille, y compris en cas d'erreur
+    Game game(grid); // game libère la grille, y compris en cas d'erreur
 
-    std::string saisie = demander("Délai en ms [200] : ");
-    int delai = saisie.empty() ? 200 : std::atoi(saisie.c_str());
-    if (delai <= 0)
+    std::string input = prompt("Delay in ms [200]: ");
+    int delay = input.empty() ? 200 : std::atoi(input.c_str());
+    if (delay <= 0)
     {
-        std::cerr << "Délai invalide" << std::endl;
+        std::cerr << "Invalid delay" << std::endl;
         return 1;
     }
 
-    Fenetre fenetre(game, delai);
-    fenetre.run();
+    Window window(game, delay);
+    window.run();
     return 0;
 }

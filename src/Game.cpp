@@ -1,8 +1,8 @@
-#include "Jeu.h"
+#include "Game.h"
 
 #include "Simulation.h"
 
-Game::Game(Grille *grille) : CurrentGrid(grille), NextGrid(grille->getWidth(), grille->getHeight()) {}
+Game::Game(Grid *grid) : CurrentGrid(grid), NextGrid(grid->getWidth(), grid->getHeight()) {}
 
 Game::~Game() { delete CurrentGrid; }
 

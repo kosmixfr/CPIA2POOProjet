@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Grille.h"
+#include "Grid.h"
 
 // Nombre maximal d'itérations (générations) en mode graphique
 const int max_iter = 1000;
@@ -10,7 +10,7 @@ class Game
 {
 public:
     // Prend possession de la grille (libérée par le destructeur)
-    explicit Game(Grille *grille);
+    explicit Game(Grid *grid);
     ~Game();
     Game(const Game &) = delete;
     Game &operator=(const Game &) = delete;
@@ -18,11 +18,11 @@ public:
     void update(); // une itération, sans effet si le jeu est terminé
     bool isFinished() const;
     int getIteration() const { return iteration; }
-    Grille &getGrid() { return *CurrentGrid; }
+    Grid &getGrid() { return *CurrentGrid; }
 
 private:
-    Grille *CurrentGrid;
-    Grille NextGrid;
+    Grid *CurrentGrid;
+    Grid NextGrid;
     int iteration = 0;
     bool stable = false;
 };

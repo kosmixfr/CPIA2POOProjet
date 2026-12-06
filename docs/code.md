@@ -18,17 +18,17 @@ Toutes les sources sont dans `src/`. Les diagrammes UML sont dans [conception.md
 
 | Fichiers | Contenu | Utilise SFML |
 |---|---|---|
-| `Cellule.h/.cpp` | `Cellule`, `CelluleVivante`, `CelluleMorte` | non |
-| `Grille.h/.cpp` | `Grille` | non |
+| `Cell.h/.cpp` | `Cell`, `AliveCell`, `DeadCell` | non |
+| `Grid.h/.cpp` | `Grid` | non |
 | `Simulation.h/.cpp` | `step`, `same_state`, `run_console` | non |
-| `Jeu.h/.cpp` | `Game`, `max_iter` | non |
+| `Game.h/.cpp` | `Game`, `max_iter` | non |
 | `FileManager.h/.cpp` | `FileManager` | non |
 | `GameDrawable.h` | interface `GameDrawable` | oui |
-| `GrilleDrawable.h/.cpp` | `GrilleDrawable` | oui |
-| `Affichage.h/.cpp` | `Affichage` | oui |
-| `Fenetre.h/.cpp` | `Fenetre` | oui |
+| `GridDrawable.h/.cpp` | `GridDrawable` | oui |
+| `Display.h/.cpp` | `Display` | oui |
+| `Window.h/.cpp` | `Window` | oui |
 | `Tests.h/.cpp` | `check_after_iterations`, `run_tests` | non |
-| `Program.h/.cpp` | `Program` | via `Fenetre` |
+| `Program.h/.cpp` | `Program` | via `Window` |
 | `main.cpp` | `main` | non |
 
 **Coordonnées :** `x` est la colonne et `y` la ligne. `(0, 0)` est en haut à gauche.
@@ -37,27 +37,27 @@ les fichiers commencent par `lignes colonnes`.
 
 ## 2. Modèle
 
-### `Cellule` (classe abstraite)
+### `Cell` (classe abstraite)
 
 Une cellule connaît sa position et sa grille. Son état est donné par sa classe réelle.
 
 | Membre | Rôle |
 |---|---|
 | `int x, y` | position dans la grille (protégés) |
-| `Grille *parentGrid` | grille qui contient la cellule (protégé) |
+| `Grid *parentGrid` | grille qui contient la cellule (protégé) |
 
 | Fonction | Rôle |
 |---|---|
-| `Cellule(int x, int y, Grille *parent)` | construit la cellule |
+| `Cell(int x, int y, Grid *parent)` | construit la cellule |
 | `virtual bool isAlive() = 0` | indique si la cellule est vivante |
 | `virtual void MakeAlive() = 0` | rend vivante la case de cette cellule |
 | `virtual void MakeDead() = 0` | rend morte la case de cette cellule |
-| `void update(Cellule *nextState)` | compte les voisines vivantes, applique la règle de Conway (vivante avec 3 voisines ; avec 2 voisines, elle garde la vie si elle l'avait ; morte sinon) et écrit le résultat dans `nextState` (la cellule de même position dans la grille suivante) |
-| `std::vector<Cellule *> getNeighbors()` | retourne les voisines : 8 au centre, 5 sur un bord, 3 dans un coin |
+| `void update(Cell *nextState)` | compte les voisines vivantes, applique la règle de Conway (vivante avec 3 voisines ; avec 2 voisines, elle garde la vie si elle l'avait ; morte sinon) et écrit le résultat dans `nextState` (la cellule de même position dans la grille suivante) |
+| `std::vector<Cell *> getNeighbors()` | retourne les voisines : 8 au centre, 5 sur un bord, 3 dans un coin |
 
-### `CelluleVivante` et `CelluleMorte`
+### `AliveCell` et `DeadCell`
 
-| Fonction | `CelluleVivante` | `CelluleMorte` |
+| Fonction | `AliveCell` | `DeadCell` |
 |---|---|---|
 | `isAlive()` | `true` | `false` |
 | `MakeAlive()` | ne fait rien | `parentGrid->setAlive(x, y, true)` |
@@ -66,20 +66,20 @@ Une cellule connaît sa position et sa grille. Son état est donné par sa class
 **Attention :** changer d'état remplace l'objet. Après un `MakeAlive()` ou un `MakeDead()`,
 l'ancien pointeur peut désigner une cellule détruite : il ne faut plus l'utiliser.
 
-### `Grille`
+### `Grid`
 
 | Membre | Rôle |
 |---|---|
 | `int width, height` | dimensions |
-| `std::vector<std::vector<Cellule *>> Grid` | cellules, indexées `Grid[y][x]` |
+| `std::vector<std::vector<Cell *>> cells` | cellules, indexées `cells[y][x]` |
 
 | Fonction | Rôle |
 |---|---|
-| `Grille(int w, int h)` | crée une grille de cellules mortes |
-| `~Grille()` | détruit toutes les cellules |
-| `Cellule *getAt(int x, int y)` | retourne la cellule, ou `nullptr` hors de la grille |
+| `Grid(int w, int h)` | crée une grille de cellules mortes |
+| `~Grid()` | détruit toutes les cellules |
+| `Cell *getAt(int x, int y)` | retourne la cellule, ou `nullptr` hors de la grille |
 | `void setAlive(int x, int y, bool alive)` | remplace la cellule si son état doit changer ; sans effet hors de la grille |
-| `void Copy(Grille &other)` | recopie les états d'une grille de même taille |
+| `void Copy(Grid &other)` | recopie les états d'une grille de même taille |
 | `int getWidth() const`, `int getHeight() const` | dimensions |
 
 La copie par constructeur et par `=` est interdite (`= delete`), pour éviter
@@ -89,7 +89,7 @@ que deux grilles détruisent les mêmes cellules.
 
 ### Fonctions de `Simulation.h`
 
-#### `bool step(Grille &current, Grille &next)`
+#### `bool step(Grid &current, Grid &next)`
 
 Calcule une itération. `next` est une grille de travail de même taille.
 
@@ -101,11 +101,11 @@ Calcule une itération. `next` est une grille de travail de même taille.
 
 Retourne `false` si rien n'a changé (automate stable).
 
-#### `bool same_state(Grille &a, Grille &b)`
+#### `bool same_state(Grid &a, Grid &b)`
 
 `true` si les deux grilles ont les mêmes dimensions et les mêmes états.
 
-#### `bool run_console(Grille &grille, FileManager &fichiers, const std::string &inputPath, int iterations)`
+#### `bool run_console(Grid &grid, FileManager &fileManager, const std::string &inputPath, int iterations)`
 
 Mode console.
 
@@ -115,21 +115,21 @@ Mode console.
 - S'arrête après la première itération sans changement (son fichier est écrit).
 - Retourne `false` si le dossier ou un fichier ne peut pas être écrit.
 
-`grille` est modifiée : elle contient le dernier état à la fin.
+`grid` est modifiée : elle contient le dernier état à la fin.
 
-### `Game` (`Jeu.h`)
+### `Game` (`Game.h`)
 
 Logique du mode graphique, sans aucun affichage.
 `max_iter` (1000) est le nombre maximal d'itérations de ce mode.
 
 | Fonction | Rôle |
 |---|---|
-| `Game(Grille *grille)` | prend possession de la grille et crée la grille de travail |
+| `Game(Grid *grid)` | prend possession de la grille et crée la grille de travail |
 | `~Game()` | détruit la grille reçue |
 | `void update()` | une itération avec `step` ; sans effet si le jeu est terminé |
 | `bool isFinished() const` | `true` si l'automate est stable ou si `max_iter` est atteint |
 | `int getIteration() const` | nombre d'itérations effectuées |
-| `Grille &getGrid()` | grille courante |
+| `Grid &getGrid()` | grille courante |
 
 ## 4. Fichiers
 
@@ -143,15 +143,15 @@ Format, identique en entrée et en sortie :
 
 | Fonction | Rôle |
 |---|---|
-| `Grille *load(std::istream &in) const` | lit une grille depuis un flux |
-| `Grille *load(const std::string &path) const` | ouvre le fichier puis lit la grille |
-| `void save(Grille &grille, std::ostream &out) const` | écrit la grille |
+| `Grid *load(std::istream &in) const` | lit une grille depuis un flux |
+| `Grid *load(const std::string &path) const` | ouvre le fichier puis lit la grille |
+| `void save(Grid &grid, std::ostream &out) const` | écrit la grille |
 | `bool prepareOutput(const std::string &inputPath)` | crée `<inputPath>_out` et supprime les anciens `iter_k.txt` |
-| `bool saveIteration(Grille &grille, int k) const` | écrit `iter_k.txt` dans ce dossier |
+| `bool saveIteration(Grid &grid, int k) const` | écrit `iter_k.txt` dans ce dossier |
 
 Les deux fonctions de lecture retournent `nullptr` en cas d'erreur, sinon une grille
 **à libérer avec `delete`**. Sont refusés : fichier absent ou vide, dimensions
-nulles, négatives, non numériques ou supérieures à `TAILLE_MAX` (1000), valeur
+nulles, négatives, non numériques ou supérieures à `MAX_SIZE` (1000), valeur
 différente de `0` et `1`, valeurs manquantes ou en trop.
 
 La lecture sépare les valeurs par les espaces **et** les retours à la ligne : la
@@ -164,37 +164,37 @@ disposition en lignes de la matrice n'est pas contrôlée.
 Interface : `virtual void draw(sf::RenderTarget &target, float x, float y, float size) = 0`.
 `(x, y)` est le coin haut-gauche et `size` la taille d'une cellule en pixels.
 
-### `GrilleDrawable`
+### `GridDrawable`
 
 Hérite de `GameDrawable` et garde une référence sur la grille à dessiner.
 
 | Fonction | Rôle |
 |---|---|
-| `GrilleDrawable(Grille &grille)` | associe la grille |
+| `GridDrawable(Grid &grid)` | associe la grille |
 | `draw(...)` | un carré par cellule : blanc si vivante, gris foncé si morte |
 
-### `Affichage`
+### `Display`
 
 Seule classe qui manipule la fenêtre SFML.
 
 | Fonction | Rôle |
 |---|---|
-| `Affichage(Grille &grille)` | calcule la taille des cellules (20 px au plus, la grille tenant dans 1200 × 800) et ouvre la fenêtre à 60 images/s |
+| `Display(Grid &grid)` | calcule la taille des cellules (20 px au plus, la grille tenant dans 1200 × 800) et ouvre la fenêtre à 60 images/s |
 | `bool isOpen() const`, `void close()` | état et fermeture de la fenêtre |
 | `std::optional<sf::Event> pollEvent()` | prochain événement, s'il y en a un |
-| `void afficher(int iteration, int delai, bool termine)` | met à jour le titre et redessine la grille |
+| `void render(int iteration, int delay, bool finished)` | met à jour le titre et redessine la grille |
 
-### `Fenetre`
+### `Window`
 
 | Fonction | Rôle |
 |---|---|
-| `Fenetre(Game &game, int delai)` | borne le délai et crée l'`Affichage` |
+| `Window(Game &game, int delay)` | borne le délai et crée le `Display` |
 | `void run()` | boucle principale : événements, mise à jour, affichage |
 | `void handleEvents()` | fermeture, Échap, Haut (délai ÷ 2), Bas (délai × 2) |
 | `void shouldUpdate()` | appelle `game.update()` quand le délai est écoulé |
-| `void changerDelai(int nouveau)` | borne le délai entre 20 et 5000 ms |
+| `void setDelay(int newDelay)` | borne le délai entre 20 et 5000 ms |
 
-Quand le jeu est terminé, la fenêtre reste ouverte et son titre se termine par « termine ».
+Quand le jeu est terminé, la fenêtre reste ouverte et son titre se termine par « finished ».
 
 ## 6. Programme principal
 
@@ -203,9 +203,9 @@ Quand le jeu est terminé, la fenêtre reste ouverte et son titre se termine par
 | Fonction | Rôle |
 |---|---|
 | `int run()` | demande le mode et le fichier, charge la grille et lance le mode choisi |
-| `std::string demander(const std::string &question)` | pose une question et lit la réponse (privée) |
-| `int runConsole(Grille &grille, const std::string &path)` | demande le nombre d'itérations et appelle `run_console` (privée) |
-| `int runGraphique(Grille *grille)` | demande le délai, crée `Game` et `Fenetre` (privée) |
+| `std::string prompt(const std::string &question)` | pose une question et lit la réponse (privée) |
+| `int runConsole(Grid &grid, const std::string &path)` | demande le nombre d'itérations et appelle `run_console` (privée) |
+| `int runGraphical(Grid *grid)` | demande le délai, crée `Game` et `Window` (privée) |
 
 Lancé avec `./cocasse`, le programme pose les questions suivantes :
 
@@ -217,7 +217,7 @@ Lancé avec `./cocasse`, le programme pose les questions suivantes :
 | nombre d'itérations | mode console |
 
 Déroulement : saisie des réponses, chargement avec `FileManager::load`, puis soit
-`run_console`, soit création de `Game` et de `Fenetre`. Le code de retour est 0
+`run_console`, soit création de `Game` et de `Window`. Le code de retour est 0
 en cas de succès, 1 en cas d'erreur.
 
 ## 7. Tests
@@ -239,7 +239,7 @@ Lancement : `make test`.
 
 | Objet | Créé par | Détruit par |
 |---|---|---|
-| cellules | `Grille` (constructeur, `setAlive`) | `Grille` (`setAlive`, destructeur) |
+| cellules | `Grid` (constructeur, `setAlive`) | `Grid` (`setAlive`, destructeur) |
 | grille initiale, mode graphique | `FileManager::load` | `Game` |
 | grille initiale, mode console | `FileManager::load` | `Program::run` |
 | grilles des tests | `FileManager::load` | `check_after_iterations`, `run_tests` |

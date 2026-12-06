@@ -1,22 +1,22 @@
 #pragma once
 
 #include <vector>
-#include "Cellule.h"
+#include "Cell.h"
 
-class Grille
+class Grid
 {
 public:
-    Grille(int w, int h);
-    ~Grille();
-    Grille(const Grille &) = delete;
-    Grille &operator=(const Grille &) = delete;
+    Grid(int w, int h);
+    ~Grid();
+    Grid(const Grid &) = delete;
+    Grid &operator=(const Grid &) = delete;
 
     // nullptr si (x, y) est hors de la grille
-    Cellule *getAt(int x, int y);
+    Cell *getAt(int x, int y);
     // Remplace la cellule en (x, y) par une vivante/morte (si l'état change)
     void setAlive(int x, int y, bool alive);
     // Recopie l'état d'une grille de même taille
-    void Copy(Grille &other);
+    void Copy(Grid &other);
 
     int getWidth() const { return width; }
     int getHeight() const { return height; }
@@ -24,5 +24,5 @@ public:
 private:
     int width;
     int height;
-    std::vector<std::vector<Cellule *>> Grid;
+    std::vector<std::vector<Cell *>> cells;
 };
